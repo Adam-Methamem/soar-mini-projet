@@ -1,0 +1,24 @@
+﻿networks:
+  soar-net:
+    external: true
+
+services:
+  cortex:
+    image: thehiveproject/cortex:latest
+    container_name: soar-cortex
+    networks:
+      - soar-net
+    ports:
+      - "9001:9001"
+    environment:
+      - JAVA_OPTS=-Xms512m -Xmx1g
+
+  thehive:
+    image: strangebee/thehive:latest
+    container_name: soar-thehive
+    networks:
+      - soar-net
+    ports:
+      - "9000:9000"
+    environment:
+      - JAVA_OPTS=-Xms512m -Xmx1g
