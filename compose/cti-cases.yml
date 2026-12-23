@@ -14,7 +14,7 @@ services:
       - JAVA_OPTS=-Xms512m -Xmx1g
 
   thehive:
-    image: strangebee/thehive:latest
+    image: strangebee/thehive:5.8.3
     container_name: soar-thehive
     networks:
       - soar-net
