@@ -16,6 +16,26 @@ A small SOAR platform that detects, enriches, orchestrates and records security 
 
 Enrichment calls the AbuseIPDB and OTX APIs directly from the workflows. A Cortex service is defined in `compose/cti-cases.yml` but is not used.
 
+## Architecture
+
+![Architecture](docs/architecture.png)
+
+## BPMN 2.0 diagrams
+
+Sources are the `.bpmn` files in `docs/`.
+
+### wazuh-alerts
+![wazuh-alerts](docs/wazuh-alerts.png)
+
+### malware-file
+![malware-file](docs/malware-file.png)
+
+### new-account-ai
+![new-account-ai](docs/new-account-ai.png)
+
+### approve-disable
+![approve-disable](docs/approve-disable.png)
+
 ## Repository layout
 
 ```
@@ -27,6 +47,7 @@ compose/            Docker Compose files and configuration
   victim/             Ubuntu target with Wazuh agent
 workflows/          Workflow exports (secrets replaced by placeholders)
 host-install/       Components installed on the host
+docs/               Architecture and BPMN diagrams
 ```
 
 ## Prerequisites
