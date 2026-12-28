@@ -1,0 +1,71 @@
+created_at: '2026-12-27T15:03:03.437529Z'
+definition:
+  actions:
+  - action: core.http_request
+    args:
+      auth:
+        password: <WAZUH_API_PASSWORD>
+        username: wazuh-wui
+      method: POST
+      url: https://host.docker.internal:55000/security/user/authenticate?raw=true
+      verify_ssl: false
+    depends_on: []
+    description: ''
+    join_strategy: all
+    mask_output: false
+    ref: get_token
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    unsafe_disable_secret_error_withholding: false
+  - action: core.http_request
+    args:
+      headers:
+        Authorization: Bearer ${{ ACTIONS.get_token.result.data }}
+      method: PUT
+      payload:
+        alert:
+          data:
+            dstuser: backdoor_test2
+        command: '!disable-account'
+      url: https://host.docker.internal:55000/active-response?agents_list=002
+      verify_ssl: false
+    depends_on:
+    - get_token
+    description: ''
+    join_strategy: all
+    mask_output: false
+    ref: disable_account
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    unsafe_disable_secret_error_withholding: false
+  config:
+    environment: default
+    timeout: 0.0
+  description: New workflow created Dec 27, 2026, 12:22:26
+  entrypoint:
+    expects: {}
+  title: approve-disable
+  triggers: []
+layout:
+  actions:
+  - ref: disable_account
+    x: -16.17247153655744
+    y: 537.795752594277
+  - ref: get_token
+    x: -32.5
+    y: 375.70000076293945
+  trigger:
+    x: 0.0
+    y: 0.0
+  viewport:
+    x: 259.75
+    y: 43.60212370286149
+    zoom: 1.0
+updated_at: '2026-12-27T15:03:03.437529Z'
+version: 4
+workflow_id: d835f73d-ad86-43c8-9c5b-7f42cad74e60
+workspace_id: d2a7ba67-e08b-4b85-8101-e994f3e7a4f2
