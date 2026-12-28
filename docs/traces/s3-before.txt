@@ -1,0 +1,4 @@
+Account state before approval (PowerShell output, 28/12/2026)
+
+> docker exec soar-victim passwd -S backdoor_test2
+backdoor_test2 P 2026-12-28 0 99999 7 -1

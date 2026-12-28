@@ -174,6 +174,7 @@ Limitations:
 - `approve-disable` does not read the model's answer. The account and agent are set by hand in the workflow.
 - Alert content is sent to an external service. The prompt asks the model to treat it as data only, which reduces but does not remove the risk of prompt injection.
 - The new-account case in TheHive is created by the analyst, not by the workflow.
+- The test username contains "backdoor", which the model cited as suspicious. Its verdict may be less firm for a neutral name.
 
 ## Scenarios and validation
 
@@ -213,7 +214,11 @@ Expected: alert 554, then a TheHive case with a SHA256 observable.
 
 ```powershell
 docker exec soar-victim useradd backdoor_test2
+docker exec soar-victim bash -c "echo 'backdoor_test2:<throwaway-password>' | chpasswd"
+docker exec soar-victim passwd -S backdoor_test2   # second field P = usable password
 ```
+
+A new account without a password already shows `L`, so a password is set first to make the effect of the response visible.
 
 Expected: alert 5902 and an AI analysis in Tracecat. After reviewing it, run `approve-disable`, then check:
 
@@ -227,9 +232,50 @@ docker exec soar-victim passwd -S backdoor_test2   # second field L = locked
 |---|---|---|
 | #12 | Scenario 1 | Case and IP observable created |
 | #14 | Scenario 2 | OTX returned 50 pulses, hash observable created |
-| #21 | Scenario 3 | AI rated the risk High, account locked after approval |
+| #21 | Scenario 3 | AI rated the risk High, account went from `P` to `L` after approval |
 | #19 | Branch test, IP 162.216.18.99 | Score 100, 50 pulses: escalated, then triaged |
 | #20 | Branch test, IP 8.8.8.8 | Score 0, 0 pulses: low risk, then triaged |
+
+## Execution traces
+
+Screenshots of real runs, stored in `docs/traces/`.
+
+### Scenario 1: SSH brute force
+
+This run used an earlier, sequential version of `wazuh-alerts`, so case #12 has an empty pulse count and no `triaged` tag. The current version is shown in the pattern traces below.
+
+![s1-wazuh](docs/traces/s1-wazuh.png)
+![s1-shuffle](docs/traces/s1-shuffle.png)
+![s1-thehive](docs/traces/s1-thehive.png)
+
+### Workflow patterns (current `wazuh-alerts`)
+
+Test request with IP 8.8.8.8: parallel lookups, synchronization, `escalate` skipped, `low_risk` run, then `triaged`.
+
+![patterns-shuffle1](docs/traces/patterns-shuffle1.png)
+![patterns-shuffle2](docs/traces/patterns-shuffle2.png)
+![patterns-shuffle3](docs/traces/patterns-shuffle3.png)
+![patterns-shuffle4](docs/traces/patterns-shuffle4.png)
+![patterns-shuffle5](docs/traces/patterns-shuffle5.png)
+
+### Scenario 2: test malware file
+
+![s2-wazuh](docs/traces/s2-wazuh.png)
+![s2-shuffle-1](docs/traces/s2-shuffle-1.png)
+![s2-shuffle-2](docs/traces/s2-shuffle-2.png)
+![s2-shuffle-3](docs/traces/s2-shuffle-3.png)
+![s2-shuffle-4](docs/traces/s2-shuffle-4.png)
+![s2-thehive](docs/traces/s2-thehive.png)
+
+### Scenario 3: new local account
+
+Account state before approval: [`s3-before.txt`](docs/traces/s3-before.txt) (`P`).
+
+![s3-wazuh](docs/traces/s3-wazuh.png)
+![s3-ai](docs/traces/s3-ai.png)
+![s3-approve](docs/traces/s3-approve.png)
+![s3-after](docs/traces/s3-after.png)
+![s3-thehive](docs/traces/s3-thehive.png)
 
 ## Lab choices
 
